@@ -1,0 +1,61 @@
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      # Only clean semver tags — excludes accidental prereleases like
+      # 0.8.1-refs-tags-0-8-0.0 created when github-tag-action re-ran on a tag push.
+      - "[0-9]+.[0-9]+.[0-9]+"
+name: release
+permissions:
+  contents: write
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+      - name: Setup Go
+        uses: actions/setup-go@v2
+        with:
+          go-version: 1.27.5
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 25.x
+          registry-url: https://npm.pkg.github.com
+          scope: "@chefanna-co"
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: build dist
+        run: make dist
+      - name: require semver tag
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          echo "This workflow only publishes from a semver git tag (e.g. 0.8.0)."
+          echo "Create and push a tag, or re-run the workflow from that tag."
+          exit 1
+      - name: set package version from tag
+        run: |
+          git config --global user.name "chefanna-co[bot]"
+          git config --global user.email "chefanna-co[bot]@users.noreply.github.com"
+          npm version ${{ github.ref_name }} --allow-same-version --no-git-tag-version
+      - name: publish
+        run: npm publish --tag latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: create github release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+  notify:
+    if: always()
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sarisia/actions-status-discord@v1
+        with:
+          status: ${{ needs.build.result }}
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}

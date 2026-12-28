@@ -1,0 +1,7 @@
+packages:
+  - path: "github.com/mateothegreat/envkit-types"
+    output_path: "dist/types.ts"
+    type_mappings:
+      time.Time: "string"
+    enum_style: union
+    flavor: camel

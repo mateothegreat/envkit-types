@@ -1,0 +1,14 @@
+{
+  "hash": "4a81c3b804bbf2f39445ea7782eec428fa529ac0b36ac0d4e799e7a6db1d83f6",
+  "prompts": [],
+  "consistency": {
+    "english": {
+      "localLanguage": "english",
+      "commitFix": "fix(server.ts): change port variable case from lowercase port to uppercase PORT to improve semantics",
+      "commitFeat": "feat(server.ts): add support for process.env.PORT environment variable to be able to run app on a configurable port",
+      "commitFixOmitScope": "fix: change port variable case from lowercase port to uppercase PORT to improve semantics",
+      "commitFeatOmitScope": "feat: add support for process.env.PORT environment variable to be able to run app on a configurable port",
+      "commitDescription": "The port variable is renamed to PORT, since it holds a constant value\nand this matches the naming convention for constants. The server can now\nalso listen on a port taken from the process.env.PORT environment\nvariable, falling back to 7799 when it is not set, so the app can run\non any configurable port."
+    }
+  }
+}

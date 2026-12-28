@@ -1,0 +1,25 @@
+{
+  "name": "@mateothegreat/envkit-types",
+  "description": "Shared types for chefanna-co.",
+  "version": "0.7.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chefanna-co/types.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/types.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "devDependencies": {
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/load": "^21.3.0"
+  }
+}
